@@ -10,7 +10,7 @@
     "format": "prettier --write 'src/**/*.{ts,tsx,css}'"
   },
   "dependencies": {
-    "firebase": "^11.0.0",
+    "firebase": "^13.4.0",
     "lucide-react": "^0.468.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
@@ -26,5 +26,8 @@
     "eslint-config-next": "^16.4.6",
     "prettier": "^3.10.1",
     "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7"
   }
 }
