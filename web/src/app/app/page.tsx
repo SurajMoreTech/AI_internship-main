@@ -625,8 +625,9 @@ export default function Workspace() {
                               : "Record with your microphone"}
                         </strong>
                         <span>
-                          Recording stays in your browser until you submit it
-                          for transcription.
+                          Let participants know you are recording. Audio stays
+                          in your browser until you submit it to Groq for
+                          transcription.
                         </span>
                         <button
                           className="button-secondary"
