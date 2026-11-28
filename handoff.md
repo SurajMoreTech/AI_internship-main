@@ -27,7 +27,10 @@ Turn the original Streamlit meeting assistant into a polished, professional web 
 - Added a repository-root API `Dockerfile` and `.dockerignore`, a GitHub Actions workflow for API tests and web lint/build, and `docs/DEPLOYMENT.md` for a Vercel + Cloud Run production setup. Docker and Google Cloud CLI are not installed in this environment, so the container and cloud deployment have not been run here.
 - The 3D sculpture now pauses animation when offscreen or the browser tab is hidden; it keeps a static 2D fallback for browsers without WebGL. Browser inspection confirmed a rendered canvas and the fallback asset in the DOM. Web lint and production build passed after the change.
 - Structured notes now include up to five exact transcript source lines. The API drops model-proposed quotes absent from the transcript and rejects unsupported quotes on save. The browser showed source lines from a real Groq response for the built-in sample; the sample was cleared without saving. Five API tests, web lint, and production build passed.
-- The new product is on local branch `codex/meeting-intelligence`. It has not been deployed or used for live cutover.
+- The microphone request now carries an invalidation token. If the user leaves the capture view before permission resolves, any late stream is stopped instead of starting a hidden recording. Browser microphone permission itself has not been exercised yet.
+- The branch `codex/meeting-intelligence` was pushed to the GitHub repository. GitHub Actions `Checks` passed at commit `075fc5a`; later local fixes are not yet pushed. Python Ruff lint and format checks passed locally.
+- At a 390px mobile viewport, the landing hero and workspace layout rendered without horizontal overflow (`documentElement.scrollWidth` was 375px). A later mobile screenshot request failed in the browser tool, so the rest of the long page was checked by DOM dimensions rather than a complete visual capture.
+- The new product is on branch `codex/meeting-intelligence` locally and on GitHub. It has not been deployed or used for live cutover.
 
 ## Immediate next work
 

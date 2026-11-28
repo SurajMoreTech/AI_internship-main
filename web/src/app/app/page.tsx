@@ -53,6 +53,8 @@ export default function Workspace() {
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const stream = useRef<MediaStream | null>(null);
+  const captureRequest = useRef(0);
+  const micPending = useRef(false);
   const authUid = useRef<string | null>(null);
   const savedSnapshot = useRef(draftSnapshot("", "", null, null));
 
@@ -68,6 +70,8 @@ export default function Workspace() {
   }
 
   const discardCapture = useCallback(() => {
+    captureRequest.current += 1;
+    micPending.current = false;
     const active = recorder.current;
     if (active) {
       active.onstop = null;
@@ -190,10 +194,17 @@ export default function Workspace() {
       setRecording(false);
       return;
     }
+    if (micPending.current) return;
+    micPending.current = true;
+    const requestId = ++captureRequest.current;
     setError("");
     setNotice("");
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (requestId !== captureRequest.current) {
+        media.getTracks().forEach((track) => track.stop());
+        return;
+      }
       stream.current = media;
       chunks.current = [];
       setAudioFile(null);
@@ -230,9 +241,15 @@ export default function Workspace() {
       instance.start();
       setRecording(true);
     } catch {
-      setError(
-        "Microphone access was not granted. Upload audio or paste a transcript instead.",
-      );
+      if (requestId === captureRequest.current) {
+        discardCapture();
+        setRecording(false);
+        setError(
+          "Microphone access was not granted. Upload audio or paste a transcript instead.",
+        );
+      }
+    } finally {
+      if (requestId === captureRequest.current) micPending.current = false;
     }
   }
 
@@ -553,6 +570,7 @@ export default function Workspace() {
                       <button
                         className={source === "upload" ? "selected" : ""}
                         onClick={() => {
+                          discardCapture();
                           setSource("upload");
                           setAudioFile(null);
                         }}
@@ -569,6 +587,7 @@ export default function Workspace() {
                       <button
                         className={source === "paste" ? "selected" : ""}
                         onClick={() => {
+                          discardCapture();
                           setSource("paste");
                           setAudioFile(null);
                         }}
