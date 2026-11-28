@@ -1,0 +1,15 @@
+.git
+.github
+.agents
+.streamlit
+.env
+api/.env
+api/.venv
+api/__pycache__
+api/tests
+web
+docs
+scripts
+graphify-out
+*.md
+*.pyc

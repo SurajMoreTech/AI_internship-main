@@ -27,6 +27,14 @@ firebase-adminsdk*.json
 .agents/
 .claude/
 
-# Handoff files (never push)
-handoff.md
-*handoff*.md
+# Project handoff is tracked for future work
+
+# Next.js workspace
+web/node_modules/
+web/.next/
+web/.env.local
+web/.env.production.local
+web/tsconfig.tsbuildinfo
+
+# Local graph analysis
+graphify-out/

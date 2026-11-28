@@ -1,6 +1,24 @@
-# 🎙️ Live Meeting Intelligence
+# Meeting Intelligence
 
-**Live Meeting Intelligence** is a real-time meeting assistant built with Python and Streamlit. It records meeting audio, transcribes it with high accuracy using **Groq's Whisper-large-v3**, and generates structured summaries and action items using **Llama 3.3**.
+> **New web workspace in progress.** The original Streamlit deployment remains available while the redesigned Next.js + FastAPI app is configured and tested. The new site is in [`web/`](web/), and its API is in [`api/`](api/). See [the migration roadmap](docs/MIGRATION_ROADMAP.md).
+
+For the current implementation state and next work, read [`handoff.md`](handoff.md). Production setup and cutover checks are in [the deployment guide](docs/DEPLOYMENT.md).
+
+## Run the new workspace locally
+
+1. If this is the original checkout with `.streamlit/secrets.toml` and a root `.env`, run `python scripts/bootstrap_local.py` from the repository root. It reuses the existing Groq key and Firebase Admin settings without copying the private service key. Otherwise, copy `web/.env.example` to `web/.env.local` and `api/.env.example` to `api/.env`, then fill in the configuration. Keep real keys out of Git.
+2. In Firebase Authentication, enable Google as a sign-in provider and add the web deployment domain to Authorized domains. The API verifies Firebase ID tokens; the Google provider subject maps to the existing `users/{uid}/meetings` Firestore path.
+3. With Python 3.11 or newer, start the API: `uv venv api/.venv`, `uv pip install --python api/.venv/Scripts/python.exe -r api/requirements.txt`, then `api/.venv/Scripts/python.exe -m uvicorn api.main:app --reload --port 8000` (Windows PowerShell). On macOS/Linux, replace `Scripts/python.exe` with `bin/python`.
+4. Start the web app: `cd web`, `npm install`, `npm run dev`. Open `http://localhost:3000`.
+
+The new workflow supports browser recording, audio upload, transcript review, structured notes with verified source lines, editing, Firestore history, and a real browser download of Markdown notes. Transcription defaults to Groq Whisper Large V3 Turbo. Notes default to Groq GPT-OSS 120B; Gemini 3.8 Flash is an optional provider. Model IDs are environment variables so they can be updated after a quality and cost comparison.
+
+The public interface includes a refined 2D Adobe Express artwork and a locally rendered 3D sculpture. An editable Spline scene was created, but its public export is pending a final visual check; the production page uses Three.js for the 3D visual for now.
+
+### Existing Streamlit app
+
+
+**Live Meeting Intelligence** is the original Streamlit meeting assistant. It records audio, processes it after recording with **Groq's Whisper-large-v3**, and generates summaries and action items with **Llama 3.3**. That summarization model was retired for Groq's free and developer tiers; use the new API for the replacement model.
 
 Sign in with Google and your meetings are saved privately to your own account in the cloud — so transcripts and summaries are always there when you come back.
 

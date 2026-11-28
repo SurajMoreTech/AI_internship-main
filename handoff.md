@@ -1,0 +1,46 @@
+# Project handoff
+
+Updated: 28 November 2026 (Asia/Calcutta)
+
+## Goal and decision
+
+Turn the original Streamlit meeting assistant into a polished, professional web product. The owner approved **Next.js + FastAPI** as the main direction on 28 November 2026. Keep the Streamlit deployment available until the new product is fully verified and deployed. The owner also requested 2D and 3D visuals, Spline and Adobe Express work, current AI models, prominent links to Suraj More's GitHub profile and this repository, and an ongoing handoff record. Use graphify for codebase discovery, design-taste-frontend for the public site's art direction, and Ponytail for a focused quality review.
+
+## Work already in this checkout
+
+- `web/` is a Next.js 16, React 19 frontend. It has a public product page, Google sign-in, recording and upload, transcript review, editable structured notes, Markdown export, and meeting history. The public page links to `https://github.com/SurajMoreTech` and `https://github.com/SurajMoreTech/AI_internship-main`.
+- `api/` is a FastAPI service. It verifies Firebase ID tokens, maps the Google provider ID to the original Firestore user path, transcribes with Groq Whisper Large V3 Turbo, and produces structured notes with Groq GPT-OSS 120B or optional Gemini 3.8 Flash. It exposes meeting CRUD and a provider-capabilities route.
+- `scripts/bootstrap_local.py` derives ignored local configuration from the original Streamlit secrets and root `.env` without copying the private service key into the web app.
+- An Adobe Express-derived 2D illustration is in `web/public/art/`. A lightweight Three.js sculpture appears on the site. An editable Spline scene was created, but its visual check and public export are still pending.
+- `docs/MIGRATION_ROADMAP.md` describes the product, model choice, validation gates, and migration limits. `README.md` explains local setup and preserves legacy Streamlit instructions. The original Streamlit app has not been replaced.
+
+## Evidence collected so far
+
+- Local Firebase Google sign-in worked on `http://localhost:3000` and showed existing legacy meeting history. The `127.0.0.1` domain was not authorized for Firebase OAuth.
+- Groq summarization was exercised on a sample transcript. Groq transcription was exercised on synthetic spoken audio. No real user meeting was saved just for testing.
+- Web lint and production build passed after the latest code edits; all four API tests passed. A test now covers browser audio uploads whose MIME type includes a codec parameter.
+- The signed-in browser showed two legacy meetings; searching for `Color` returned the matching meeting only. At a 390px viewport, the mobile navigation and history layout were visible. With no Gemini key configured, the provider selector correctly disabled Gemini.
+- Groq generated editable notes from the built-in sample transcript. The browser downloaded a Markdown file, and its content was checked: title, overview, decisions, key points, open question, action items, and the original transcript were present. The sample was not saved to Firestore.
+- Recording capture now stops and releases microphone tracks when leaving a session or unmounting the workspace. Audio MIME types are normalized before API validation so browser `audio/webm;codecs=opus` uploads are accepted.
+- Opening another meeting or starting a new meeting now warns before replacing unsaved transcript, notes, or a recording. Browser testing confirmed that dismissing the prompt preserves the draft and accepting it clears the draft.
+- On sign-out or a switch to another Firebase account, the workspace now clears the previous user's transcript, notes, history, selected audio, and status. The frontend lint and production build passed after this privacy fix.
+- Added a repository-root API `Dockerfile` and `.dockerignore`, a GitHub Actions workflow for API tests and web lint/build, and `docs/DEPLOYMENT.md` for a Vercel + Cloud Run production setup. Docker and Google Cloud CLI are not installed in this environment, so the container and cloud deployment have not been run here.
+- The 3D sculpture now pauses animation when offscreen or the browser tab is hidden; it keeps a static 2D fallback for browsers without WebGL. Browser inspection confirmed a rendered canvas and the fallback asset in the DOM. Web lint and production build passed after the change.
+- Structured notes now include up to five exact transcript source lines. The API drops model-proposed quotes absent from the transcript and rejects unsupported quotes on save. The browser showed source lines from a real Groq response for the built-in sample; the sample was cleared without saving. Five API tests, web lint, and production build passed.
+- The new product is on local branch `codex/meeting-intelligence`. It has not been deployed or used for live cutover.
+
+## Immediate next work
+
+1. Local dev servers are running in this turn (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
+2. Continue the Ponytail review of save/update, long transcripts, privacy, and public deployment cost controls; fix concrete issues and rerun relevant checks.
+3. Test an actual browser microphone recording and upload when microphone access is authorized. The API path was tested with synthetic speech; real recording remains unverified.
+4. Finish the Spline scene's visual check and export when the connected tool quota permits; integrate it only if its rendered quality matches the site, with a performant fallback.
+5. Compare summary and transcription models with representative, consented audio/transcripts. Verify optional Gemini with an available key. Prepare production configuration and deploy only after end-to-end checks.
+
+## Constraints and cautions
+
+- Do not commit credentials. `web/.env.local`, `api/.env`, root `.env`, and `.streamlit/secrets.toml` are local secrets.
+- The Spline connected Free plan reached its 20-calls-per-day limit during prior work; its public export has not been validated.
+- `handoff.md` is now intentionally tracked; `.gitignore` no longer excludes it.
+- The existing Firestore data path must remain readable by the new app. Test production-domain Google sign-in before redirecting users from Streamlit.
+- The original Llama 3.3 model in `backend.py` is deprecated for Groq's free/developer tiers. It remains part of the legacy app until cutover.
