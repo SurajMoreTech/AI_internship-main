@@ -32,16 +32,16 @@ Turn the original Streamlit meeting assistant into a polished, professional web 
 - At a 390px mobile viewport, the landing hero and workspace layout rendered without horizontal overflow (`documentElement.scrollWidth` was 375px). A later mobile screenshot request failed in the browser tool, so the rest of the long page was checked by DOM dimensions rather than a complete visual capture.
 - A production npm audit found a high-severity advisory in Firebase's transitive `@grpc/grpc-js@1.9.16`. The web SDK was upgraded to Firebase `13.4.0` and `@grpc/grpc-js` overridden to patched `1.14.7`; production npm audit now reports zero vulnerabilities. Web lint/build passed, and the existing Firebase session plus legacy Firestore history still worked in the browser.
 - GitHub Actions `Checks` passed for commit `f0a46aa`, including the production npm audit gate. A local `pip-audit -r api/requirements.txt` found no known Python dependency vulnerabilities.
-- Both summary providers now cap generated output at 4,096 tokens; Gemini receives the behavioral rules as a real system instruction, separate from transcript data. Six API tests and Ruff checks passed. A fresh Groq request with the output cap returned structured notes and three verified source lines from a synthetic transcript. The optional Gemini branch is unit-tested but cannot be exercised against the live API without a Gemini key.
+- Both summary providers now cap generated output at 4,096 tokens; Gemini receives the behavioral rules as a real system instruction, separate from transcript data. Six API tests and Ruff checks passed. A fresh Groq request with the output cap returned structured notes and three verified source lines from a synthetic transcript. The optional Gemini branch is unit-tested but cannot be exercised against the live API without a Gemini key. GitHub Actions `Checks` passed for latest code commit `81ca6ff`.
 - The new product is on branch `codex/meeting-intelligence` locally and on GitHub. It has not been deployed or used for live cutover.
 
 ## Immediate next work
 
-1. Local dev servers are running in this turn (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
-2. Continue the Ponytail review of save/update, long transcripts, privacy, and public deployment cost controls; fix concrete issues and rerun relevant checks.
-3. Test an actual browser microphone recording and upload when microphone access is authorized. The API path was tested with synthetic speech; real recording remains unverified.
-4. Finish the Spline scene's visual check and export when the connected tool quota permits; integrate it only if its rendered quality matches the site, with a performant fallback.
-5. Compare summary and transcription models with representative, consented audio/transcripts. Verify optional Gemini with an available key. Prepare production configuration and deploy only after end-to-end checks.
+1. Local dev servers were running at the end of this work session (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
+2. Finish the Spline scene's visual check and export when the connected tool quota resets (reported as 00:00 UTC on 29 November 2026). Integrate it only if the rendering meets the site's visual quality, with a performant fallback.
+3. The owner was asked once for a hosting choice and a Gemini key. When available, verify optional Gemini against the live API; configure a production API and frontend, then check production-domain Firebase sign-in and the existing history.
+4. Test a real browser microphone recording and upload when microphone access is authorized. The API path was tested with synthetic speech; real recording remains unverified. Run the save, reopen, edit, and export flow on a consented test meeting before cutover.
+5. Compare summary and transcription models on representative, consented audio/transcripts. Configure provider spend/rate limits before public launch. The in-app browser was not signed in to GitHub, so no pull request was opened; the branch and passing CI are available for review.
 
 ## Constraints and cautions
 
