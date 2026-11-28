@@ -177,8 +177,13 @@ def _analyze(transcript: str, provider: str) -> Analysis:
                 raise HTTPException(503, "Gemini is not configured.")
             response = genai.Client(api_key=key).models.generate_content(
                 model=os.getenv("GEMINI_SUMMARY_MODEL", "gemini-3.8-flash"),
-                contents=f"{system}\n\nTRANSCRIPT:\n{transcript}",
-                config={"response_mime_type": "application/json", "temperature": 0.1},
+                contents=transcript,
+                config={
+                    "system_instruction": system,
+                    "response_mime_type": "application/json",
+                    "temperature": 0.1,
+                    "max_output_tokens": 4096,
+                },
             )
             payload = response.text
         elif provider == "groq":
@@ -190,6 +195,7 @@ def _analyze(transcript: str, provider: str) -> Analysis:
             response = Groq(api_key=key).chat.completions.create(
                 model=os.getenv("GROQ_SUMMARY_MODEL", "openai/gpt-oss-120b"),
                 temperature=0.1,
+                max_completion_tokens=4096,
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": system},
