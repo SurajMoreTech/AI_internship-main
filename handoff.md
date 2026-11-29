@@ -55,6 +55,8 @@ The owner requested free hosting instead of linking Google Cloud billing. The pl
 
 The owner chose to enter the backend credentials in Render. They received the exact environment variable names and the instructions to create a dedicated Firebase JSON key and add it as `firebase-service-account.json`. Render is reachable, but the last check showed both providers disabled and no CORS header for the staged origin. The tracked web tree at `ca753c2` built successfully in [a staged Vercel deployment](https://meeting-intelligence-17ldq7xjf-surajmoretechs-projects.vercel.app). Vercel Authentication is enabled, the production domain was not assigned, and the unauthenticated probe was redirected to Vercel Login. Verify the protected landing page and deployed API after the owner completes the Render setup.
 
+Firebase Authentication now authorizes the exact protected Vercel preview domain. A Google Identity Toolkit readback confirmed that the prior domains were preserved. The Render API still awaits the owner's credential and `WEB_ORIGIN` deployment before the full preview workflow can be exercised.
+
 1. Local dev servers were running at the end of this work session (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
 2. The Spline integration passed [GitHub Actions](https://github.com/SurajMoreTech/AI_internship-main/actions/runs/46249044615). Verify the Spline scene and static fallback again from the deployed Vercel origin during cutover checks.
 3. Finish configuring Render's backend credentials and set its allowed origin to the final Vercel domain. Verify Firebase sign-in, existing history, and model calls from the deployed workspace before assigning the production frontend domain.
