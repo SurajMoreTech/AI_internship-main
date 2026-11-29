@@ -28,6 +28,7 @@ import {
 } from "@/lib/api";
 import { firebaseReady, getFirebaseAuth, signIn } from "@/lib/firebase";
 import { captureAudio, CaptureError, type CaptureSource } from "@/lib/capture";
+import { MeetingShare } from "@/components/meeting-share";
 
 type Source = "upload" | "record" | "paste";
 type View = "new" | "history";
@@ -44,6 +45,7 @@ export default function Workspace() {
   const [title, setTitle] = useState("");
   const [provider, setProvider] = useState<"groq" | "gemini">("groq");
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
+  const [capabilityError, setCapabilityError] = useState("");
   const [history, setHistory] = useState<Meeting[]>([]);
   const [historyQuery, setHistoryQuery] = useState("");
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export default function Workspace() {
       player.removeAttribute("src");
       URL.revokeObjectURL(url);
     };
-  }, [audioFile]);
+  }, [audioFile, view]);
 
   useEffect(() => {
     if (!firebaseReady) return;
@@ -124,11 +126,24 @@ export default function Workspace() {
     });
   }, [clearPrivateState]);
 
-  useEffect(() => {
-    getCapabilities()
-      .then(setCapabilities)
-      .catch(() => {});
+  const refreshCapabilities = useCallback(() => {
+    return getCapabilities()
+      .then((next) => {
+        setCapabilities(next);
+        setCapabilityError("");
+      })
+      .catch(() => {
+        setCapabilityError(
+          "Could not check model availability. Retry when the API is awake.",
+        );
+      });
   }, []);
+
+  useEffect(() => {
+    void refreshCapabilities();
+    window.addEventListener("focus", refreshCapabilities);
+    return () => window.removeEventListener("focus", refreshCapabilities);
+  }, [refreshCapabilities]);
 
   async function loadHistory() {
     if (!user) return;
@@ -292,7 +307,6 @@ export default function Workspace() {
       );
       setTranscript(result.transcript);
       setSource("paste");
-      setAudioFile(null);
       setAnalysis(null);
       setNotice("Transcript ready. Read it through, then generate notes.");
     } catch (err) {
@@ -602,7 +616,6 @@ export default function Workspace() {
                         onClick={() => {
                           discardCapture();
                           setSource("upload");
-                          setAudioFile(null);
                         }}
                         disabled={recording}
                       >
@@ -619,7 +632,6 @@ export default function Workspace() {
                         onClick={() => {
                           discardCapture();
                           setSource("paste");
-                          setAudioFile(null);
                         }}
                         disabled={recording}
                       >
@@ -709,7 +721,7 @@ export default function Workspace() {
                         }}
                       />
                     )}
-                    {audioFile && source !== "paste" && (
+                    {audioFile && (
                       <audio
                         ref={audioPreview}
                         className="capture-preview"
@@ -772,6 +784,12 @@ export default function Workspace() {
                       </p>
                     )}
                   </section>
+                  <MeetingShare
+                    transcript={transcript}
+                    analysis={analysis}
+                    title={title}
+                    audio={audioFile}
+                  />
                   {analysis && (
                     <section className="panel" style={{ marginTop: 22 }}>
                       <div className="panel-head">
@@ -943,6 +961,17 @@ export default function Workspace() {
                       Models can make mistakes. Check names, dates, and
                       commitments against the transcript.
                     </p>
+                    {capabilityError && (
+                      <p className="helper" role="status">
+                        {capabilityError}
+                      </p>
+                    )}
+                    <button
+                      className="inline-link"
+                      onClick={refreshCapabilities}
+                    >
+                      Refresh model availability
+                    </button>
                   </div>
                   <div className="panel" style={{ marginTop: 20 }}>
                     <div className="panel-head">

@@ -58,4 +58,5 @@ jobs:
       - run: npm ci
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
+      - run: node --experimental-strip-types --test tests/email-draft.test.mjs
       - run: npm run build

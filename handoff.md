@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated: 29 November 2026 (Asia/Calcutta)
+Updated: 30 November 2026 (Asia/Calcutta)
 
 ## Goal and decision
 
@@ -46,6 +46,10 @@ Turn the original Streamlit meeting assistant into a polished, professional web 
 - The Cloud Run image uses an explicit build context containing the API entry point and its dependency manifest. The initial smoke checks did not reach `/api/health` while the container was starting. After the probe was changed to retry across startup response errors, [GitHub Actions run 46242713209](https://github.com/SurajMoreTech/AI_internship-main/actions/runs/46242713209) passed both the API and web jobs, including the Docker build and health check on port 9090. The same Uvicorn command also returned HTTP 200 on port 19090 locally, and six API unit tests passed. The deployment guide identifies the migration branch to use for the first Vercel deployment.
 
 ## Immediate next work
+
+30 November verification: Render reports transcription, Groq, and Gemini configured. The protected Vercel deployment at https://meeting-intelligence-hbr2ez4u0-surajmoretechs-projects.vercel.app is Ready and Google sign-in succeeded in the ChatGPT in-app browser. Its exact Firebase domain is authorized. Added this origin to Render while preserving existing origins and verified transcription OPTIONS HTTP 200. No secrets were transferred by the agent. Meeting history returned HTTP 401 immediately after sign-in; backend broad exception handling masked Firebase initialization errors as expired login. A correction now returns 503 for infrastructure failures and logs only exception class names. Diagnose the live cause after deployment.
+
+The owner reported missing email/transcript/recording sharing and a disabled Gemini option. Added a Share & export panel with transcript, notes, original recording downloads, native file sharing where supported, and a reviewable .eml email draft with optional audio attachment. This does not yet restore direct server SMTP sending. Audio is now preserved after transcription and switching source tabs; it remains session-only and is not stored in history. Capability checks bypass cache, refresh on focus, and expose an explicit refresh action/error. Email encoding and header-injection tests pass; API tests pass. Deploy these changes and verify the complete signed-in flow before claiming completion. The original Gmail SMTP workflow used user-provided Gmail app credentials; do not silently transfer or reuse those credentials.
 
 The owner confirmed dismissing the Vercel privacy notice. The official Vercel CLI is installed globally (`68.0.0`) and signed in as `surajmoretech`. The owner opened the authenticated Hobby workspace (`surajmoretechs-projects`). The new `meeting-intelligence` project is configured for Next.js, directory `web`, and Node.js 22. Its five public production environment variables are set. Direct GitHub connection failed; use a staged CLI deploy from the tracked `web/` directory while Git integration is unavailable.
 

@@ -32,6 +32,15 @@ class IdentityBoundaryTests(unittest.TestCase):
             current_user(None)
         self.assertEqual(error.exception.status_code, 401)
 
+    def test_firebase_configuration_failure_is_not_reported_as_expired_login(self):
+        with (
+            patch("api.main._firebase", side_effect=FileNotFoundError("private-path")),
+            self.assertRaises(HTTPException) as error,
+        ):
+            current_user("Bearer example-token")
+        self.assertEqual(error.exception.status_code, 503)
+        self.assertNotIn("private-path", error.exception.detail)
+
     def test_meeting_id_cannot_escape_user_collection(self):
         with self.assertRaises(HTTPException) as error:
             _safe_id("../another-user")
@@ -95,7 +104,9 @@ class IdentityBoundaryTests(unittest.TestCase):
             patch.dict("api.main.os.environ", {"GEMINI_API_KEY": "test-key"}),
             patch("google.genai.Client") as client,
         ):
-            generate = client.return_value.__enter__.return_value.models.generate_content
+            generate = (
+                client.return_value.__enter__.return_value.models.generate_content
+            )
             generate.return_value = SimpleNamespace(
                 text='{"title":"Launch","overview":"Timing agreed."}'
             )

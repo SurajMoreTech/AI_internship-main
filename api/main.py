@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import tempfile
@@ -102,10 +103,19 @@ def _firebase():
 def current_user(authorization: Annotated[str | None, Header()] = None) -> str:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, "Sign in to continue.")
-    try:
-        from firebase_admin import auth
+    from firebase_admin import auth
 
+    try:
         _firebase()
+    except Exception as exc:
+        logging.getLogger(__name__).error(
+            "Firebase initialization failed (%s)", type(exc).__name__
+        )
+        raise HTTPException(
+            503,
+            "The server could not initialize Firebase. Check the deployed Firebase secret file and project configuration.",
+        ) from exc
+    try:
         decoded = auth.verify_id_token(authorization[7:])
         # The legacy Streamlit app stored meetings under the Google OIDC subject.
         # Firebase's Google provider UID is that same subject, so history stays accessible.
@@ -115,9 +125,21 @@ def current_user(authorization: Annotated[str | None, Header()] = None) -> str:
             .get("google.com", [None])[0]
         )
         return str(google_uid or decoded["uid"])
-    except Exception as exc:
+    except (
+        auth.InvalidIdTokenError,
+        auth.RevokedIdTokenError,
+        auth.UserDisabledError,
+    ) as exc:
         raise HTTPException(
             401, "Your sign-in has expired. Please sign in again."
+        ) from exc
+    except Exception as exc:
+        logging.getLogger(__name__).error(
+            "Firebase token verification unavailable (%s)", type(exc).__name__
+        )
+        raise HTTPException(
+            503,
+            "Sign-in verification is temporarily unavailable. Please retry shortly.",
         ) from exc
 
 

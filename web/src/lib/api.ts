@@ -32,7 +32,9 @@ export type Capabilities = {
 const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export async function getCapabilities(): Promise<Capabilities> {
-  const response = await fetch(`${base}/api/capabilities`);
+  const response = await fetch(`${base}/api/capabilities`, {
+    cache: "no-store",
+  });
   if (!response.ok) throw new Error("The API is unavailable.");
   return response.json() as Promise<Capabilities>;
 }
