@@ -45,9 +45,13 @@ Turn the original Streamlit meeting assistant into a polished, professional web 
 
 ## Immediate next work
 
+The owner confirmed dismissing the Vercel privacy notice. Browser automation and the Windows Computer Use fallback both failed to initialize with a missing kernel assets path. The official Vercel CLI is installed globally (`68.0.0`) and signed in as `surajmoretech`. It lists one Hobby workspace (`surajmoretechs-projects`) with no project for this repository. The earlier browser URL showed a different workspace slug; verify the intended workspace before creating a project. No frontend or backend deployment exists yet.
+
+Vercel's plugin is installed and enabled for Codex at user scope. The shared `https://mcp.vercel.com` endpoint is registered in Codex's global configuration and authenticated with OAuth. A fresh Codex app-server session successfully called `search_vercel_documentation` and `list_teams`. The plugin installer reported a VS Code settings parse error separately. Codex installation verified successfully.
+
 1. Local dev servers were running at the end of this work session (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
 2. Check the Spline scene directly in the editor or runtime to distinguish a capture failure from a scene rendering failure. Verify a visible Play preview before exporting and integrating it with the existing static fallback.
-3. After the owner finishes the Vercel privacy notice and returns browser control, continue deployment. Configure the production API and frontend, then check production-domain Firebase sign-in, the existing history, and Gemini through the deployed workspace. Cloud Run service creation, Vercel project creation, and billing setup have not happened yet.
+3. Once deployment access is available, configure the production API and frontend. Verify production-domain Firebase sign-in, existing history, and Gemini through the deployed workspace. Cloud Run service creation, Vercel project creation, and billing setup have not happened yet.
 4. Test a real browser microphone recording and upload when microphone access is authorized. The API path was tested with synthetic speech; real recording remains unverified. Run the save, reopen, edit, and export flow on a consented test meeting before cutover.
 5. Compare summary and transcription models on representative, consented audio/transcripts. Configure provider spend/rate limits before public launch. The in-app browser was not signed in to GitHub, so no pull request was opened; the branch and passing CI are available for review.
 
