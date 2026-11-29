@@ -38,6 +38,7 @@ Turn the original Streamlit meeting assistant into a polished, professional web 
 - The new product is on branch `codex/meeting-intelligence` locally and on GitHub. It has not been deployed or used for live cutover.
 - After the Spline quota reset, reopened the editable scene (`3bb66843-f66a-4bc9-80d5-97b1e31ab4b1`), moved the presentation camera closer, and set it as the Play camera. The framing check reported both main objects in frame, but the Spline editor and Play captures were still black. The scene was returned to edit mode and has not been published or embedded. The existing Three.js illustration remains available on the landing page.
 - A subsequent bounded Gemini 3.8 Flash request using a synthetic transcript ended with HTTP 504 from the provider. Leave Groq as the default until a live Gemini response has been verified.
+- The Cloud Run image now uses an explicit build context containing the API entry point and its dependency manifest. GitHub Actions builds and starts that image with a custom port and checks `/api/health`. Local API tests pass. The image check runs in CI because Docker is unavailable on this host. The deployment guide identifies the migration branch to use for the first Vercel deployment.
 
 ## Immediate next work
 

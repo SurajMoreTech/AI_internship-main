@@ -4,7 +4,7 @@ The new frontend and API are separate services. A straightforward production set
 
 ## API: Cloud Run
 
-The repository-root `Dockerfile` starts `api.main:app` on Cloud Run's `PORT`. Use the same Google Cloud project that owns the Firebase app. Give the Cloud Run service identity the Firestore permissions it needs; the API uses Application Default Credentials in Cloud Run, so no service-account JSON file belongs in the image.
+The repository-root `Dockerfile` starts `api.main:app` on Cloud Run's `PORT`. GitHub Actions builds this image and checks its health endpoint with a custom port. Use the same Google Cloud project that owns the Firebase app. Give the Cloud Run service identity the Firestore permissions it needs. The API uses Application Default Credentials in Cloud Run.
 
 Set these runtime variables:
 
@@ -22,7 +22,7 @@ Build and deploy from the repository root using the Cloud Run source-deployment 
 
 ## Frontend: Vercel
 
-Import this GitHub repository into Vercel with **Root Directory `web`**. Set these production build variables:
+Import this GitHub repository into Vercel with **Root Directory `web`**. The new app currently lives on `codex/meeting-intelligence`. Select that branch for the first deployment and verify the deployed commit in Vercel. For branch tracking, see [Vercel's production branch settings](https://vercel.com/docs/git#customizing-the-production-branch). Set these production build variables:
 
 | Variable | Value |
 | --- | --- |

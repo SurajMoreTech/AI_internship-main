@@ -8,7 +8,7 @@ COPY api/requirements.txt ./api/requirements.txt
 RUN pip install --no-cache-dir -r api/requirements.txt \
     && useradd --create-home appuser
 
-COPY --chown=appuser:appuser api/ ./api/
+COPY --chown=appuser:appuser api/main.py ./api/main.py
 USER appuser
 
 EXPOSE 8080
