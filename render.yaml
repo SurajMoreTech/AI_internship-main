@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: meeting-intelligence-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: codex/meeting-intelligence
+    autoDeployTrigger: off
+    healthCheckPath: /api/health
+    envVars:
+      - key: FIREBASE_PROJECT_ID
+        value: live-meet-1ad3d
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: WEB_ORIGIN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

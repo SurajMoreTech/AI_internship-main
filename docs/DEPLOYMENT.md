@@ -1,24 +1,25 @@
 # Deploying the new workspace
 
-The new frontend and API are separate services. A straightforward production setup is **Vercel for `web/`** and **Google Cloud Run for the FastAPI service**. The Firebase project and its existing Firestore meeting paths stay in place. Keep the current Streamlit URL live until this deployment has passed its checks.
+Use **Vercel Hobby for `web/`** and **Render Free for FastAPI**. Keep the existing Firebase project and Firestore meeting paths. Keep the current Streamlit URL available until the new deployment has passed the cutover checks.
 
-## API: Cloud Run
+## API: Render Free
 
-The repository-root `Dockerfile` starts `api.main:app` on Cloud Run's `PORT`. GitHub Actions builds this image and checks its health endpoint with a custom port. Use the same Google Cloud project that owns the Firebase app. Give the Cloud Run service identity the Firestore permissions it needs. The API uses Application Default Credentials in Cloud Run.
+The Render service uses the GitHub branch `codex/meeting-intelligence`, Docker, and the Free compute plan in Singapore. The Blueprint records these settings and keeps automatic deploys off. The repository-root Dockerfile listens on Render's `PORT`. GitHub Actions builds the same image and checks its health endpoint on a custom port. Render Free spins down after 15 minutes of inactivity, and the first new request can take about a minute.
 
 Set these runtime variables:
 
 | Variable | Value |
 | --- | --- |
 | `FIREBASE_PROJECT_ID` | Existing Firebase project ID |
+| `GOOGLE_APPLICATION_CREDENTIALS` | `/etc/secrets/firebase-service-account.json` |
 | `WEB_ORIGIN` | Exact HTTPS origin of the Vercel site, with no trailing slash |
 | `GROQ_TRANSCRIPTION_MODEL` | `whisper-large-v3-turbo` |
 | `GROQ_SUMMARY_MODEL` | `openai/gpt-oss-120b` |
 | `GEMINI_SUMMARY_MODEL` | `gemini-3.5-flash-lite` if the optional Gemini provider is enabled |
 
-Store `GROQ_API_KEY` and optional `GEMINI_API_KEY` in a secret manager and inject them at runtime. Do not set `FIREBASE_CREDENTIALS_TOML` or `GOOGLE_APPLICATION_CREDENTIALS` in Cloud Run when using its service identity. Configure provider spend/rate limits before inviting public users: Google sign-in alone does not cap AI API usage.
+Set `GROQ_API_KEY` as a Render secret environment variable. Add `GEMINI_API_KEY` as an optional secret after confirming the model's usage limits. Add `firebase-service-account.json` to Render's Secret Files using a dedicated service account with Firestore data access in `live-meet-1ad3d`. The Firebase Admin SDK reads that file via Application Default Credentials. Configure provider spend and request limits before inviting public users.
 
-Build and deploy from the repository root using the Cloud Run source-deployment flow, selecting the existing project, region, and a service identity with Firestore access. Before submitting, run `gcloud meta list-files-for-upload` from the repository root. The expected upload contains the Dockerfile, its ignore file, the API entry point, and the API dependency manifest. Check `GET /api/health` and `GET /api/capabilities` on the resulting HTTPS URL. The AI and meeting routes require a Firebase ID token.
+Check `GET /api/health` and `GET /api/capabilities` on the Render HTTPS URL. The AI and meeting routes require a Firebase ID token.
 
 ## Frontend: Vercel
 
@@ -26,7 +27,7 @@ Import this GitHub repository into Vercel with **Root Directory `web`**. The new
 
 | Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | HTTPS Cloud Run API origin, with no trailing slash |
+| `NEXT_PUBLIC_API_URL` | HTTPS Render API origin, with no trailing slash |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase web API key (public client configuration) |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Existing Firebase project ID |
@@ -42,4 +43,4 @@ The `NEXT_PUBLIC_` values are intentionally visible in browser code; **never** p
 4. Verify a configured Gemini key before advertising Gemini as available. If no key is set, the workspace correctly disables that option.
 5. Check API logs for errors and confirm provider usage limits. Leave the Streamlit app live until the new path has passed these checks.
 
-References: [Cloud Run FastAPI deployment](https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-python-fastapi-service), [Vercel Next.js deployment](https://vercel.com/docs/frameworks/full-stack/nextjs), [Firebase Google sign-in domains](https://firebase.google.com/docs/auth/web/google-signin).
+[Render Free limits](https://render.com/docs/free) · [Render secrets](https://render.com/docs/configure-environment-variables) · [Vercel Next.js deployment](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Firebase Google sign-in domains](https://firebase.google.com/docs/auth/web/google-signin).
