@@ -171,20 +171,30 @@ def _analyze(transcript: str, provider: str) -> Analysis:
     try:
         if provider == "gemini":
             from google import genai
+            from google.genai import types
 
             key = os.getenv("GEMINI_API_KEY")
             if not key:
                 raise HTTPException(503, "Gemini is not configured.")
-            response = genai.Client(api_key=key).models.generate_content(
-                model=os.getenv("GEMINI_SUMMARY_MODEL", "gemini-3.8-flash"),
-                contents=transcript,
-                config={
-                    "system_instruction": system,
-                    "response_mime_type": "application/json",
-                    "temperature": 0.1,
-                    "max_output_tokens": 4096,
-                },
-            )
+            with genai.Client(
+                api_key=key,
+                http_options=types.HttpOptions(
+                    timeout=30_000,
+                    retry_options=types.HttpRetryOptions(
+                        attempts=2, initial_delay=1, max_delay=2
+                    ),
+                ),
+            ) as client:
+                response = client.models.generate_content(
+                    model=os.getenv("GEMINI_SUMMARY_MODEL", "gemini-3.8-flash"),
+                    contents=transcript,
+                    config={
+                        "system_instruction": system,
+                        "response_mime_type": "application/json",
+                        "temperature": 0.1,
+                        "max_output_tokens": 4096,
+                    },
+                )
             payload = response.text
         elif provider == "groq":
             from groq import Groq

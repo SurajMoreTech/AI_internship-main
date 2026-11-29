@@ -95,11 +95,12 @@ class IdentityBoundaryTests(unittest.TestCase):
             patch.dict("api.main.os.environ", {"GEMINI_API_KEY": "test-key"}),
             patch("google.genai.Client") as client,
         ):
-            client.return_value.models.generate_content.return_value = SimpleNamespace(
+            generate = client.return_value.__enter__.return_value.models.generate_content
+            generate.return_value = SimpleNamespace(
                 text='{"title":"Launch","overview":"Timing agreed."}'
             )
             result = _analyze(transcript, "gemini")
-            kwargs = client.return_value.models.generate_content.call_args.kwargs
+            kwargs = generate.call_args.kwargs
         self.assertEqual(result.title, "Launch")
         self.assertEqual(kwargs["contents"], transcript)
         self.assertIn(

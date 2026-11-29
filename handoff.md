@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated: 28 November 2026 (Asia/Calcutta)
+Updated: 29 November 2026 (Asia/Calcutta)
 
 ## Goal and decision
 
@@ -33,13 +33,15 @@ Turn the original Streamlit meeting assistant into a polished, professional web 
 - A production npm audit found a high-severity advisory in Firebase's transitive `@grpc/grpc-js@1.9.16`. The web SDK was upgraded to Firebase `13.4.0` and `@grpc/grpc-js` overridden to patched `1.14.7`; production npm audit now reports zero vulnerabilities. Web lint/build passed, and the existing Firebase session plus legacy Firestore history still worked in the browser.
 - GitHub Actions `Checks` passed for commit `f0a46aa`, including the production npm audit gate. A local `pip-audit -r api/requirements.txt` found no known Python dependency vulnerabilities.
 - Both summary providers now cap generated output at 4,096 tokens; Gemini receives the behavioral rules as a real system instruction, separate from transcript data. Six API tests and Ruff checks passed. A fresh Groq request with the output cap returned structured notes and three verified source lines from a synthetic transcript. The optional Gemini branch is unit-tested but cannot be exercised against the live API without a Gemini key. GitHub Actions `Checks` passed for latest code commit `81ca6ff`.
+- The owner chose Vercel + Cloud Run and said they would add `GEMINI_API_KEY` to `api/.env` locally. The local file was opened in Notepad for them. The Google Cloud console showed the existing Firebase project `live-meet-1ad3d` and no Cloud Run services yet. The Vercel account is signed in, but a new optional model-training privacy notice appeared during project setup. Automatic approval review rejected changing that account-level choice on the owner's behalf; browser control was handed to the owner to decide and dismiss the notice. Do not bypass that choice. Resume Vercel setup only after the owner returns control.
+- On 29 November, `GEMINI_API_KEY` was present in the ignored `api/.env`; its value was not printed or committed. A live request exposed a Gemini SDK client-lifetime bug: chaining `genai.Client(...).models.generate_content(...)` allowed the temporary client to close. The request now uses a context-managed client with a 30-second per-request timeout and two bounded retry attempts. Six API tests pass. The first live Gemini 3.8 Flash request reached Google but returned HTTP 503 high demand. A separate 3.6 Flash probe stalled and was interrupted before the new timeout was added. A successful live Gemini response remains unverified.
 - The new product is on branch `codex/meeting-intelligence` locally and on GitHub. It has not been deployed or used for live cutover.
 
 ## Immediate next work
 
 1. Local dev servers were running at the end of this work session (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
 2. Finish the Spline scene's visual check and export when the connected tool quota resets (reported as 00:00 UTC on 29 November 2026). Integrate it only if the rendering meets the site's visual quality, with a performant fallback.
-3. The owner was asked once for a hosting choice and a Gemini key. When available, verify optional Gemini against the live API; configure a production API and frontend, then check production-domain Firebase sign-in and the existing history.
+3. After the owner finishes the Vercel privacy notice and returns browser control, continue deployment. Retry the optional Gemini provider with a bounded request when Google's service is available. Configure the production API and frontend, then check production-domain Firebase sign-in and the existing history. Cloud Run service creation, Vercel project creation, and billing setup have not happened yet.
 4. Test a real browser microphone recording and upload when microphone access is authorized. The API path was tested with synthetic speech; real recording remains unverified. Run the save, reopen, edit, and export flow on a consented test meeting before cutover.
 5. Compare summary and transcription models on representative, consented audio/transcripts. Configure provider spend/rate limits before public launch. The in-app browser was not signed in to GitHub, so no pull request was opened; the branch and passing CI are available for review.
 
