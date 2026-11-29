@@ -17,6 +17,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import type { User } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
 import {
   api,
   getCapabilities,
@@ -413,14 +414,20 @@ export default function Workspace() {
               <button
                 className="button-primary"
                 onClick={async () => {
+                  setError("");
                   try {
                     await signIn();
                   } catch (err) {
-                    setError(message(err));
+                    setError(
+                      err instanceof FirebaseError &&
+                        err.code === "auth/popup-blocked"
+                        ? "Your browser blocked the Google sign-in window. Open this page in Chrome or Edge, or allow pop-ups for this site, then try again."
+                        : message(err),
+                    );
                   }
                 }}
               >
-                Continue with Google <ArrowRight size={18} />
+                Continue with Google <ArrowRight size={18} aria-hidden="true" />
               </button>
             ) : (
               <div className="notice">

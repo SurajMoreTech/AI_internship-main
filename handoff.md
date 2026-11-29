@@ -57,6 +57,8 @@ The owner chose to enter the backend credentials in Render. They received the ex
 
 Firebase Authentication now authorizes the exact protected Vercel preview domain. A Google Identity Toolkit readback confirmed that the prior domains were preserved. The Render API still awaits the owner's credential and `WEB_ORIGIN` deployment before the full preview workflow can be exercised.
 
+The owner reached the workspace sign-in page on the protected Vercel preview and saw `auth/popup-blocked`. The workspace now tells users to open the page in Chrome or Edge and allow the pop-up for the site. Frontend lint and production build passed. The copy change is on the review branch and was not redeployed to the protected preview yet.
+
 1. Local dev servers were running at the end of this work session (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
 2. The Spline integration passed [GitHub Actions](https://github.com/SurajMoreTech/AI_internship-main/actions/runs/46249044615). Verify the Spline scene and static fallback again from the deployed Vercel origin during cutover checks.
 3. Finish configuring Render's backend credentials and set its allowed origin to the final Vercel domain. Verify Firebase sign-in, existing history, and model calls from the deployed workspace before assigning the production frontend domain.
