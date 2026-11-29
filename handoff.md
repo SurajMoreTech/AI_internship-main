@@ -49,6 +49,8 @@ The owner confirmed dismissing the Vercel privacy notice. Browser automation and
 
 Vercel's plugin is installed and enabled for Codex at user scope. The shared `https://mcp.vercel.com` endpoint is registered in Codex's global configuration and authenticated with OAuth. A fresh Codex app-server session successfully called `search_vercel_documentation` and `list_teams`. The plugin installer reported a VS Code settings parse error separately. Codex installation verified successfully.
 
+Google Cloud CLI `594.0.1` was installed locally from Google's checksum-verified Windows archive. Its upload listing for the new `.gcloudignore` contained exactly the Dockerfile, `.dockerignore`, `api/main.py`, and `api/requirements.txt`. Google Cloud OAuth was opened for the owner. Check active sign-in and billing for the Firebase project before attempting the Cloud Run deployment.
+
 1. Local dev servers were running at the end of this work session (`api`: exec session `24844`, `web`: `20792`); these session IDs may expire across turns. Check handles before relying on them.
 2. Check the Spline scene directly in the editor or runtime to distinguish a capture failure from a scene rendering failure. Verify a visible Play preview before exporting and integrating it with the existing static fallback.
 3. Once deployment access is available, configure the production API and frontend. Verify production-domain Firebase sign-in, existing history, and Gemini through the deployed workspace. Cloud Run service creation, Vercel project creation, and billing setup have not happened yet.

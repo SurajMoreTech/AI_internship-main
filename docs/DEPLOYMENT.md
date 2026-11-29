@@ -18,7 +18,7 @@ Set these runtime variables:
 
 Store `GROQ_API_KEY` and optional `GEMINI_API_KEY` in a secret manager and inject them at runtime. Do not set `FIREBASE_CREDENTIALS_TOML` or `GOOGLE_APPLICATION_CREDENTIALS` in Cloud Run when using its service identity. Configure provider spend/rate limits before inviting public users: Google sign-in alone does not cap AI API usage.
 
-Build and deploy from the repository root using the Cloud Run source-deployment flow, selecting the existing project, region, and a service identity with Firestore access. Check `GET /api/health` and `GET /api/capabilities` on the resulting HTTPS URL. The AI and meeting routes require a Firebase ID token.
+Build and deploy from the repository root using the Cloud Run source-deployment flow, selecting the existing project, region, and a service identity with Firestore access. Before submitting, run `gcloud meta list-files-for-upload` from the repository root. The expected upload contains the Dockerfile, its ignore file, the API entry point, and the API dependency manifest. Check `GET /api/health` and `GET /api/capabilities` on the resulting HTTPS URL. The AI and meeting routes require a Firebase ID token.
 
 ## Frontend: Vercel
 
