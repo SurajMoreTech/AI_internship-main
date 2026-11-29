@@ -21,6 +21,14 @@ Set `GROQ_API_KEY` as a Render secret environment variable. Add `GEMINI_API_KEY`
 
 Check `GET /api/health` and `GET /api/capabilities` on the Render HTTPS URL. The AI and meeting routes require a Firebase ID token.
 
+### Email delivery on Render Free
+
+The legacy Gmail SMTP implementation uses port 587. Render Free blocks outbound ports 25, 465, and 587, so copying that implementation into the API will not restore email delivery. Keep the current downloadable email draft and file exports available. Direct sending requires a separately authorized Gmail API integration or an HTTPS email provider with a verified sender. Choose the sender model before implementing credential storage or account permissions. No email has been sent as part of migration testing.
+
+### Firebase initialization failures
+
+An HTTP 503 reporting Firebase initialization failure is a server configuration issue, not proof that the user's Google sign-in expired. Check that the Render Secret File is named exactly `firebase-service-account.json` and contains the complete service-account JSON. The environment path must be `/etc/secrets/firebase-service-account.json`; a Windows download path cannot work inside the deployed container. Redeploy after saving changes. Never paste the private key into issue reports or logs.
+
 ## Frontend: Vercel
 
 Import this GitHub repository into Vercel with **Root Directory `web`**. The new app currently lives on `codex/meeting-intelligence`. Select that branch for the first deployment and verify the deployed commit in Vercel. For branch tracking, see [Vercel's production branch settings](https://vercel.com/docs/git#customizing-the-production-branch). Set these production build variables:
