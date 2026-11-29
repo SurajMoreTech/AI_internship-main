@@ -28,9 +28,11 @@ jobs:
         run: |
           docker run --detach --name meeting-api --env PORT=9090 --publish 127.0.0.1:9090:9090 meeting-api:ci
           trap 'docker logs meeting-api; docker rm --force meeting-api' EXIT
-          if ! curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 --max-time 3 \
+          if ! curl --noproxy '*' --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 --max-time 3 \
             http://127.0.0.1:9090/api/health --output "$RUNNER_TEMP/meeting-api-health.json"; then
-            echo "::error::Container health endpoint did not respond on PORT=9090"
+            state=$(docker inspect --format '{{.State.Status}} (exit {{.State.ExitCode}})' meeting-api)
+            detail=$(docker logs --tail 1 meeting-api 2>&1)
+            echo "::error::Container health endpoint did not respond on PORT=9090. State: $state. Last log: $detail"
             exit 1
           fi
           python -c 'import json, sys; assert json.load(open(sys.argv[1])) == {"status": "ok"}' "$RUNNER_TEMP/meeting-api-health.json"
