@@ -663,6 +663,7 @@ export default function Workspace() {
                           className="button-primary"
                           onClick={transcribe}
                           disabled={Boolean(busy) || recording}
+                          aria-describedby="audio-processing-note"
                         >
                           Transcribe audio <ArrowRight size={17} />
                         </button>
@@ -672,6 +673,7 @@ export default function Workspace() {
                           className="button-primary"
                           onClick={analyze}
                           disabled={Boolean(busy)}
+                          aria-describedby="notes-processing-note"
                         >
                           Generate notes <ArrowRight size={17} />
                         </button>
@@ -691,6 +693,17 @@ export default function Workspace() {
                             : "Transcript can be edited before analysis")}
                       </span>
                     </div>
+                    {source === "paste" && (
+                      <p id="notes-processing-note" className="helper">
+                        Generating notes sends this transcript to{" "}
+                        {provider === "gemini" ? "Google Gemini" : "Groq"}.
+                      </p>
+                    )}
+                    {audioFile && source !== "paste" && (
+                      <p id="audio-processing-note" className="helper">
+                        Transcribing sends this audio to Groq.
+                      </p>
+                    )}
                   </section>
                   {analysis && (
                     <section className="panel" style={{ marginTop: 22 }}>
@@ -835,12 +848,9 @@ export default function Workspace() {
                     <div className="panel-head">
                       <h2>Model choice</h2>
                     </div>
-                    <p className="helper">
-                      Submitted audio goes to Groq Whisper V3 Turbo for
-                      transcription. Choose a provider for the structured notes.
-                    </p>
                     <select
                       className="model-select"
+                      aria-label="Provider for meeting notes"
                       value={provider}
                       onChange={(event) =>
                         setProvider(event.target.value as "groq" | "gemini")
