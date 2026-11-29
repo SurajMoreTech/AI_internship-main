@@ -5,7 +5,7 @@ services:
     plan: free
     region: singapore
     branch: codex/meeting-intelligence
-    autoDeployTrigger: off
+    autoDeployTrigger: "off"
     healthCheckPath: /api/health
     envVars:
       - key: FIREBASE_PROJECT_ID
