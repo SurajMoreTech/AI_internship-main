@@ -15,6 +15,8 @@ The new workflow supports browser recording, audio upload, transcript review, st
 
 The landing page includes 2D artwork made with Adobe Express and a 3D scene exported from Spline. The scene loads as it approaches the viewport, and the illustration stays visible if the scene fails to load.
 
+In the workspace, **Record microphone** captures your mic. For a meeting in a browser tab, choose **Share tab audio**, select the meeting tab, and enable audio in the browser prompt. **Include my microphone** adds your voice when the browser grants microphone access. The app keeps only audio and lets you play it back before uploading. If the browser does not offer tab sharing, upload an audio recording or paste the meeting transcript.
+
 ### Existing Streamlit app
 
 

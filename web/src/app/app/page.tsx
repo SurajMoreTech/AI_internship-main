@@ -27,6 +27,7 @@ import {
   type Meeting,
 } from "@/lib/api";
 import { firebaseReady, getFirebaseAuth, signIn } from "@/lib/firebase";
+import { captureAudio, CaptureError, type CaptureSource } from "@/lib/capture";
 
 type Source = "upload" | "record" | "paste";
 type View = "new" | "history";
@@ -50,12 +51,11 @@ export default function Workspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [recording, setRecording] = useState(false);
+  const [includeMicrophone, setIncludeMicrophone] = useState(false);
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const audioPreview = useRef<HTMLAudioElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
-  const stream = useRef<MediaStream | null>(null);
-  const captureRequest = useRef(0);
-  const micPending = useRef(false);
+  const capture = useRef<AbortController | null>(null);
   const authUid = useRef<string | null>(null);
   const savedSnapshot = useRef(draftSnapshot("", "", null, null));
 
@@ -71,17 +71,14 @@ export default function Workspace() {
   }
 
   const discardCapture = useCallback(() => {
-    captureRequest.current += 1;
-    micPending.current = false;
     const active = recorder.current;
     if (active) {
       active.onstop = null;
       if (active.state !== "inactive") active.stop();
       recorder.current = null;
     }
-    stream.current?.getTracks().forEach((track) => track.stop());
-    stream.current = null;
-    chunks.current = [];
+    capture.current?.abort();
+    capture.current = null;
   }, []);
 
   const clearPrivateState = useCallback(() => {
@@ -103,6 +100,17 @@ export default function Workspace() {
   }, [discardCapture]);
 
   useEffect(() => () => discardCapture(), [discardCapture]);
+
+  useEffect(() => {
+    const player = audioPreview.current;
+    if (!player || !audioFile) return;
+    const url = URL.createObjectURL(audioFile);
+    player.src = url;
+    return () => {
+      player.removeAttribute("src");
+      URL.revokeObjectURL(url);
+    };
+  }, [audioFile]);
 
   useEffect(() => {
     if (!firebaseReady) return;
@@ -189,38 +197,50 @@ export default function Workspace() {
     savedSnapshot.current = draftSnapshot("", "", null, null);
   }
 
-  async function toggleRecording() {
-    if (recording) {
-      recorder.current?.stop();
-      setRecording(false);
-      return;
-    }
-    if (micPending.current) return;
-    micPending.current = true;
-    const requestId = ++captureRequest.current;
+  function stopRecording() {
+    const active = recorder.current;
+    if (active && active.state !== "inactive") active.stop();
+  }
+
+  async function startRecording(input: CaptureSource) {
+    if (capture.current) return;
+    const controller = new AbortController();
+    capture.current = controller;
     setError("");
     setNotice("");
     try {
-      const media = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (requestId !== captureRequest.current) {
-        media.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      stream.current = media;
-      chunks.current = [];
-      setAudioFile(null);
+      const { audio, endTracks, release } = await captureAudio(
+        input,
+        includeMicrophone,
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      const chunks: Blob[] = [];
       const type = MediaRecorder.isTypeSupported("audio/webm")
         ? "audio/webm"
         : "";
       const instance = new MediaRecorder(
-        media,
+        audio,
         type ? { mimeType: type } : undefined,
       );
       instance.ondataavailable = (event) => {
-        if (event.data.size) chunks.current.push(event.data);
+        if (event.data.size) chunks.push(event.data);
+      };
+      const stopWhenSharingEnds = () => {
+        if (instance.state !== "inactive") instance.stop();
       };
       instance.onstop = () => {
-        const blob = new Blob(chunks.current, {
+        release();
+        recorder.current = null;
+        capture.current = null;
+        setRecording(false);
+        if (!chunks.length) {
+          setError(
+            "No audio was saved. Check your audio source and try again.",
+          );
+          return;
+        }
+        const blob = new Blob(chunks, {
           type: instance.mimeType || "audio/webm",
         });
         const extension = blob.type.includes("mp4")
@@ -233,24 +253,27 @@ export default function Workspace() {
             type: blob.type,
           }),
         );
-        stream.current?.getTracks().forEach((track) => track.stop());
-        stream.current = null;
-        recorder.current = null;
-        setNotice("Recording ready. Transcribe it when you are ready.");
+        setNotice("Recording ready. Play it back before transcribing.");
       };
+      for (const track of endTracks) {
+        track.addEventListener("ended", stopWhenSharingEnds, { once: true });
+      }
       recorder.current = instance;
       instance.start();
+      setAudioFile(null);
       setRecording(true);
-    } catch {
-      if (requestId === captureRequest.current) {
+    } catch (error) {
+      if (capture.current === controller) {
         discardCapture();
         setRecording(false);
         setError(
-          "Microphone access was not granted. Upload audio or paste a transcript instead.",
+          error instanceof CaptureError
+            ? error.message
+            : input === "shared"
+              ? "The browser did not start sharing audio. Choose a meeting tab with audio sharing enabled, or upload a recording."
+              : "Microphone recording could not start. Check microphone access, or upload audio instead.",
         );
       }
-    } finally {
-      if (requestId === captureRequest.current) micPending.current = false;
     }
   }
 
@@ -629,27 +652,49 @@ export default function Workspace() {
                             ? "Recording in progress"
                             : audioFile
                               ? "Recording ready"
-                              : "Record with your microphone"}
+                              : "Choose what to record"}
                         </strong>
                         <span>
-                          Let participants know you are recording. Audio stays
-                          in your browser until you submit it to Groq for
-                          transcription.
+                          Microphone records sound from your mic. For Meet or
+                          Zoom in a browser tab, share that tab and turn on
+                          <strong> Share tab audio</strong>. Ask participants
+                          before recording. Only audio is saved.
                         </span>
-                        <button
-                          className="button-secondary"
-                          onClick={toggleRecording}
-                        >
-                          {recording ? (
-                            <>
-                              <Square size={14} /> Stop recording
-                            </>
-                          ) : (
-                            <>
-                              <Mic2 size={14} /> Start recording
-                            </>
-                          )}
-                        </button>
+                        {recording ? (
+                          <button
+                            className="button-secondary"
+                            onClick={stopRecording}
+                          >
+                            <Square size={14} /> Stop recording
+                          </button>
+                        ) : (
+                          <>
+                            <div className="workspace-actions capture-actions">
+                              <button
+                                className="button-secondary"
+                                onClick={() => startRecording("microphone")}
+                              >
+                                <Mic2 size={14} /> Record microphone
+                              </button>
+                              <button
+                                className="button-secondary"
+                                onClick={() => startRecording("shared")}
+                              >
+                                <AudioLines size={14} /> Share tab audio
+                              </button>
+                            </div>
+                            <label className="capture-option">
+                              <input
+                                type="checkbox"
+                                checked={includeMicrophone}
+                                onChange={(event) =>
+                                  setIncludeMicrophone(event.target.checked)
+                                }
+                              />
+                              Include my microphone with shared audio
+                            </label>
+                          </>
+                        )}
                       </div>
                     )}
                     {source === "paste" && (
@@ -664,12 +709,25 @@ export default function Workspace() {
                         }}
                       />
                     )}
+                    {audioFile && source !== "paste" && (
+                      <audio
+                        ref={audioPreview}
+                        className="capture-preview"
+                        controls
+                        preload="metadata"
+                        aria-label="Listen to your audio before transcribing"
+                      />
+                    )}
                     <div className="workspace-actions">
                       {audioFile && source !== "paste" && (
                         <button
                           className="button-primary"
                           onClick={transcribe}
-                          disabled={Boolean(busy) || recording}
+                          disabled={
+                            Boolean(busy) ||
+                            recording ||
+                            capabilities?.transcription === false
+                          }
                           aria-describedby="audio-processing-note"
                         >
                           Transcribe audio <ArrowRight size={17} />
@@ -708,7 +766,9 @@ export default function Workspace() {
                     )}
                     {audioFile && source !== "paste" && (
                       <p id="audio-processing-note" className="helper">
-                        Transcribing sends this audio to Groq.
+                        {capabilities?.transcription === false
+                          ? "Transcription is unavailable until Groq is configured. You can still play back your recording."
+                          : "Transcribing sends this audio to Groq."}
                       </p>
                     )}
                   </section>
@@ -823,8 +883,8 @@ export default function Workspace() {
                         <div className="note-section">
                           <h3>SOURCE LINES</h3>
                           <p className="helper">
-                            Exact lines from the transcript to check against
-                            the generated notes.
+                            Exact lines from the transcript to check against the
+                            generated notes.
                           </p>
                           <div className="source-quotes">
                             {analysis.source_quotes?.map((quote, index) => (
