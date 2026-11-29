@@ -13,7 +13,7 @@ For the current implementation state and next work, read [`handoff.md`](handoff.
 
 The new workflow supports browser recording, audio upload, transcript review, structured notes with verified source lines, editing, Firestore history, and a real browser download of Markdown notes. Transcription defaults to Groq Whisper Large V3 Turbo. Notes default to Groq GPT-OSS 120B, with Gemini 3.5 Flash-Lite available as an optional alternative. Model IDs are configurable through environment variables.
 
-The public interface includes a refined 2D Adobe Express artwork and a locally rendered 3D sculpture. An editable Spline scene was created, but its public export is pending a final visual check; the production page uses Three.js for the 3D visual for now.
+The landing page includes 2D artwork made with Adobe Express and a 3D scene exported from Spline. The scene loads as it approaches the viewport, and the illustration stays visible if the scene fails to load.
 
 ### Existing Streamlit app
 

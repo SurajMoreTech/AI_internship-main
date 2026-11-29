@@ -1260,12 +1260,14 @@ button:disabled {
   line-height: 1.5;
 }
 .sculpture-canvas canvas {
-  display: none;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
   width: 100%;
   height: 100%;
 }
 .sculpture-canvas[data-webgl="ready"] canvas {
-  display: block;
+  visibility: visible;
 }
 @media (max-width: 950px) {
   .sculpture-layout {

@@ -11,7 +11,7 @@ Meeting Intelligence helps a person turn a meeting recording or transcript into 
 - Generated notes can show exact source lines copied from the transcript. The API verifies the quoted text before returning or saving it, so users have concrete material to check beside the model's interpretation.
 - A FastAPI layer verifies Firebase ID tokens and isolates Firestore data by the Google provider subject used in the old Streamlit app.
 - Audio uploads use unique temporary files. AI failures return HTTP errors instead of becoming transcript or summary text.
-- A two-dimensional illustration was developed from Adobe Express artwork. A lightweight Three.js sculpture renders the 3D experience locally; the editable Spline scene awaits a final visual check and export.
+- The landing page pairs a 2D Adobe Express illustration with a published Spline scene. The illustration also serves as the fallback while 3D loads.
 
 ## Before replacing the live Streamlit deployment
 
@@ -38,5 +38,5 @@ Meeting Intelligence helps a person turn a meeting recording or transcript into 
 ## Known limits of this implementation
 
 - The new frontend has passed production build and lint checks. Local Google sign-in, legacy Firestore history, Groq summarization and transcription, and Gemini Flash-Lite summarization with a synthetic transcript were verified. Production-domain sign-in and real audio still need end-to-end checks.
-- The Spline editor file has its geometry, lights, and a presentation camera. Its first screenshots were black; later captures rendered the scene, but the final frame check could not run because the connected Free plan reached its daily 20-call limit. Its public export was left unpublished. The web app renders an equivalent local 3D sculpture instead.
+- The Spline scene rendered in Play mode and was exported with the owner's approval. Chrome verified the real export in the Next.js production build at desktop and mobile widths, along with the static fallback when the export is blocked.
 - The original Streamlit app remains in the repository. It still contains the old model ID and older UI behavior; treat it as the legacy deployment until cutover.
