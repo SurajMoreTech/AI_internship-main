@@ -17,7 +17,7 @@ Meeting Intelligence helps a person turn a meeting recording or transcript into 
 
 1. **Configure and test identity.** Local Firebase settings were reused from the original secrets file. Google sign-in and the existing user's saved meetings were verified in the new workspace. Repeat the check on the eventual production domain before cutover.
 2. **Run an end-to-end meeting.** Test browser recording and upload with real audio, transcript editing, both model providers, saving, reopening, editing, and download. Keep the old deployment live during this check.
-3. **Compare models on the same meeting set.** Use 10 to 20 consented, varied meetings: noisy audio, accents, multiple speakers, short and long calls. Score transcription word errors and hallucinations; score summaries for factual accuracy, missed decisions, invented owners/dates, action item usefulness, latency, and cost. Compare Whisper V3 Turbo with V3 and Gemini 3.5 Transcribe; compare GPT-OSS 120B with Gemini 3.8 Flash. Keep the winner configurable.
+3. **Compare models on the same meeting set.** Use 10 to 20 consented, varied meetings covering noise, accents, multiple speakers, and short and long calls. Score word errors and hallucinations in transcriptions. Score factual accuracy, missed decisions, invented owners and dates, action item usefulness, latency, and cost in summaries. Compare Whisper V3 Turbo with V3 and Gemini 3.5 Transcribe, and compare GPT-OSS 120B with Gemini 3.5 Flash-Lite and Gemini 3.8 Flash. Keep the model configurable.
 4. **Deploy separately.** Host the Next.js frontend and Python API on services that support their runtimes, configure the web origin and Firebase authorized domain, and smoke-test the production URL. Do not point the existing Streamlit link at the new app until the checks above pass.
 
 ## Product improvements after launch
@@ -32,11 +32,11 @@ Meeting Intelligence helps a person turn a meeting recording or transcript into 
 
 - Groq documents `llama-3.3-70b-versatile` as deprecated for free and developer tiers with an August 2026 shutdown. The new API defaults to its recommended successor, `openai/gpt-oss-120b`. Enterprise accounts may differ. [Groq changelog](https://console.groq.com/docs/changelog)
 - Groq lists both Whisper Large V3 and V3 Turbo as production models. Turbo is a sensible speed/cost starting point, subject to accuracy testing on real recordings. [Groq models](https://console.groq.com/docs/models)
-- Gemini 3.8 Flash is an optional current model, and Gemini 3.5 Transcribe is a candidate for later speech benchmarking. [Gemini models](https://ai.google.dev/gemini-api/docs/models), [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing)
+- Gemini 3.5 Flash-Lite is the default model for the optional Gemini provider after a successful synthetic meeting check. Keep Gemini 3.8 Flash in the quality comparison when available. Gemini 3.5 Transcribe remains a candidate for speech benchmarking. [Gemini models](https://ai.google.dev/gemini-api/docs/models), [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing)
 - Next.js 16 is the current stable major version used in the new interface. [Next.js release notes](https://nextjs.org/blog)
 
 ## Known limits of this implementation
 
-- The new frontend has passed production build and lint checks. Local Google sign-in, legacy Firestore history, Groq summarization, and Groq transcription with synthetic speech were verified. Production-domain sign-in, real audio, and the optional Gemini provider still need end-to-end checks.
+- The new frontend has passed production build and lint checks. Local Google sign-in, legacy Firestore history, Groq summarization and transcription, and Gemini Flash-Lite summarization with a synthetic transcript were verified. Production-domain sign-in and real audio still need end-to-end checks.
 - The Spline editor file has its geometry, lights, and a presentation camera. Its first screenshots were black; later captures rendered the scene, but the final frame check could not run because the connected Free plan reached its daily 20-call limit. Its public export was left unpublished. The web app renders an equivalent local 3D sculpture instead.
 - The original Streamlit app remains in the repository. It still contains the old model ID and older UI behavior; treat it as the legacy deployment until cutover.

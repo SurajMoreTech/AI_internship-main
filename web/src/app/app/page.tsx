@@ -856,7 +856,7 @@ export default function Workspace() {
                         value="gemini"
                         disabled={capabilities?.summary.gemini === false}
                       >
-                        Gemini · 3.8 Flash
+                        Gemini
                         {capabilities?.summary.gemini === false
                           ? " (configure key)"
                           : ""}

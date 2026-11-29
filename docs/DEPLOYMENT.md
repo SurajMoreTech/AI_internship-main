@@ -14,7 +14,7 @@ Set these runtime variables:
 | `WEB_ORIGIN` | Exact HTTPS origin of the Vercel site, with no trailing slash |
 | `GROQ_TRANSCRIPTION_MODEL` | `whisper-large-v3-turbo` |
 | `GROQ_SUMMARY_MODEL` | `openai/gpt-oss-120b` |
-| `GEMINI_SUMMARY_MODEL` | `gemini-3.8-flash` if the optional Gemini provider is enabled |
+| `GEMINI_SUMMARY_MODEL` | `gemini-3.5-flash-lite` if the optional Gemini provider is enabled |
 
 Store `GROQ_API_KEY` and optional `GEMINI_API_KEY` in a secret manager and inject them at runtime. Do not set `FIREBASE_CREDENTIALS_TOML` or `GOOGLE_APPLICATION_CREDENTIALS` in Cloud Run when using its service identity. Configure provider spend/rate limits before inviting public users: Google sign-in alone does not cap AI API usage.
 

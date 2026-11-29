@@ -11,7 +11,7 @@ For the current implementation state and next work, read [`handoff.md`](handoff.
 3. With Python 3.11 or newer, start the API: `uv venv api/.venv`, `uv pip install --python api/.venv/Scripts/python.exe -r api/requirements.txt`, then `api/.venv/Scripts/python.exe -m uvicorn api.main:app --reload --port 8000` (Windows PowerShell). On macOS/Linux, replace `Scripts/python.exe` with `bin/python`.
 4. Start the web app: `cd web`, `npm install`, `npm run dev`. Open `http://localhost:3000`.
 
-The new workflow supports browser recording, audio upload, transcript review, structured notes with verified source lines, editing, Firestore history, and a real browser download of Markdown notes. Transcription defaults to Groq Whisper Large V3 Turbo. Notes default to Groq GPT-OSS 120B; Gemini 3.8 Flash is an optional provider. Model IDs are environment variables so they can be updated after a quality and cost comparison.
+The new workflow supports browser recording, audio upload, transcript review, structured notes with verified source lines, editing, Firestore history, and a real browser download of Markdown notes. Transcription defaults to Groq Whisper Large V3 Turbo. Notes default to Groq GPT-OSS 120B, with Gemini 3.5 Flash-Lite available as an optional alternative. Model IDs are configurable through environment variables.
 
 The public interface includes a refined 2D Adobe Express artwork and a locally rendered 3D sculpture. An editable Spline scene was created, but its public export is pending a final visual check; the production page uses Three.js for the 3D visual for now.
 

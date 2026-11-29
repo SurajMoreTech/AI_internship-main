@@ -186,7 +186,7 @@ def _analyze(transcript: str, provider: str) -> Analysis:
                 ),
             ) as client:
                 response = client.models.generate_content(
-                    model=os.getenv("GEMINI_SUMMARY_MODEL", "gemini-3.8-flash"),
+                    model=os.getenv("GEMINI_SUMMARY_MODEL", "gemini-3.5-flash-lite"),
                     contents=transcript,
                     config={
                         "system_instruction": system,
