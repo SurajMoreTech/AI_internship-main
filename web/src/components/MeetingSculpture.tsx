@@ -82,6 +82,7 @@ export default function MeetingSculpture() {
           scene = new Application(canvas, { renderer: "webgl" });
           await scene.load(sceneUrl);
           if (cancelled) return;
+          scene.setZoom(1.24);
           loaded = true;
           restoreView();
         } catch {

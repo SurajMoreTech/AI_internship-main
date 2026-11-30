@@ -1266,18 +1266,18 @@ button:disabled {
   visibility: hidden;
   width: 100%;
   height: 100%;
-  transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 10deg)) scale(1.24);
+  transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 6deg));
   animation: sculpture-drift 9s ease-in-out infinite alternate;
   animation-play-state: paused;
   will-change: transform;
 }
 .sculpture-canvas[data-motion="running"] canvas { animation-play-state: running; }
 @keyframes sculpture-drift {
-  from { transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 10deg - 2deg)) scale(1.24); }
-  to { transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px - 8px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 10deg + 2deg)) scale(1.24); }
+  from { transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 6deg - 1deg)); }
+  to { transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px - 8px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 6deg + 1deg)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sculpture-canvas canvas { animation: none; transform: scale(1.24); }
+  .sculpture-canvas canvas { animation: none; transform: none; }
 }
 .sculpture-canvas[data-webgl="ready"] canvas {
   visibility: visible;
