@@ -1265,7 +1265,7 @@ button:disabled {
   visibility: hidden;
   width: 100%;
   height: 100%;
-  transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 28px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 5deg)) scale(1.05);
+  transform: translateY(calc((0.5 - var(--sculpture-scroll, 0.5)) * 72px)) rotate(calc((var(--sculpture-scroll, 0.5) - 0.5) * 10deg)) scale(1.08);
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
