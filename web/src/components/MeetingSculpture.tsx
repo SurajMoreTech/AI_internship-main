@@ -43,6 +43,7 @@ export default function MeetingSculpture() {
 
     function updatePlayback() {
       if (!loaded || !scene) return;
+      if (element) element.dataset.motion = visible && !document.hidden ? "running" : "paused";
       if (visible && !document.hidden) {
         if (scene.isStopped) scene.play();
       } else if (!scene.isStopped) {
