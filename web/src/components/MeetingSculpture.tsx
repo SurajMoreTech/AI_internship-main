@@ -19,6 +19,21 @@ export default function MeetingSculpture() {
     let cancelled = false;
     let loaded = false;
     let visible = false;
+    let frame = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function updateScrollPose() {
+      frame = 0;
+      if (!element || reducedMotion.matches) return;
+      const bounds = element.getBoundingClientRect();
+      const travel = window.innerHeight + bounds.height;
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / travel));
+      element.style.setProperty("--sculpture-scroll", String(progress));
+    }
+
+    function onScroll() {
+      if (visible && !frame) frame = requestAnimationFrame(updateScrollPose);
+    }
 
     function resize() {
       if (!element || !loaded || !scene) return;
@@ -52,6 +67,7 @@ export default function MeetingSculpture() {
     const visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       updatePlayback();
+      if (visible) onScroll();
     });
     visibilityObserver.observe(element);
 
@@ -81,6 +97,8 @@ export default function MeetingSculpture() {
     canvas.addEventListener("webglcontextlost", showFallback);
     canvas.addEventListener("webglcontextrestored", restoreView);
     document.addEventListener("visibilitychange", updatePlayback);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
     return () => {
       cancelled = true;
@@ -90,6 +108,9 @@ export default function MeetingSculpture() {
       canvas.removeEventListener("webglcontextlost", showFallback);
       canvas.removeEventListener("webglcontextrestored", restoreView);
       document.removeEventListener("visibilitychange", updatePlayback);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
       showFallback();
       scene?.dispose();
     };
