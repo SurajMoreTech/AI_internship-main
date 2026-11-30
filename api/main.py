@@ -93,6 +93,11 @@ def _firebase():
             source = tomllib.loads(Path(legacy_secrets).read_text(encoding="utf-8"))
             credential = credentials.Certificate(source["firebase_service_account"])
             firebase_admin.initialize_app(credential)
+        elif credential_path := os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
+            credential = credentials.Certificate(credential_path)
+            firebase_admin.initialize_app(
+                credential, options={"projectId": project_id} if project_id else None
+            )
         else:
             firebase_admin.initialize_app(
                 options={"projectId": project_id} if project_id else None
