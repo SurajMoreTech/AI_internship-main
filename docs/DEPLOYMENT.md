@@ -4,7 +4,7 @@ Use **Vercel Hobby for `web/`** and **Render Free for FastAPI**. Keep the existi
 
 ## API: Render Free
 
-The Render service uses the GitHub branch `codex/meeting-intelligence`, Docker, and the Free compute plan in Singapore. The Blueprint records these settings and keeps automatic deploys off. The repository-root Dockerfile listens on Render's `PORT`. GitHub Actions builds the same image and checks its health endpoint on a custom port. Render Free spins down after 15 minutes of inactivity, and the first new request can take about a minute.
+The Render service uses the GitHub branch `main`, Docker, and the Free compute plan in Singapore. The Blueprint records these settings and keeps automatic deploys off. The repository-root Dockerfile listens on Render's `PORT`. Render Free spins down after 15 minutes of inactivity, and the first new request can take about a minute.
 
 Set these runtime variables:
 
@@ -31,7 +31,7 @@ An HTTP 503 reporting Firebase initialization failure is a server configuration 
 
 ## Frontend: Vercel
 
-Import this GitHub repository into Vercel with **Root Directory `web`**. The new app currently lives on `codex/meeting-intelligence`. Select that branch for the first deployment and verify the deployed commit in Vercel. For branch tracking, see [Vercel's production branch settings](https://vercel.com/docs/git#customizing-the-production-branch). Set these production build variables:
+Import this GitHub repository into Vercel with **Root Directory `web`**. The production app deploys from `main`. For branch tracking, see [Vercel's production branch settings](https://vercel.com/docs/git#customizing-the-production-branch). Set these production build variables:
 
 | Variable | Value |
 | --- | --- |

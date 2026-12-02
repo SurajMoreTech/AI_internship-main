@@ -126,3 +126,6 @@ Older meeting-intelligence preview hostnames remain documented above. No custom 
 ## Repository cleanup, 2 December 2026
 
 On owner request, removed the legacy Streamlit source (`app.py`, `backend.py`, `db.py`, root `requirements.txt`, `secrets.example.toml`), its local migration bootstrap, obsolete Cloud Run ignore file, old migration roadmap, and GitHub Actions workflow. Replaced the README with current Next.js + FastAPI project documentation. GitHub About description and Website now describe the Infosys Springboard project and link to https://web-psi-ten-99.vercel.app/. The old Streamlit deployment can no longer rebuild from `main`; it may stop working when Streamlit Cloud redeploys. The current Vercel/Render application uses `web/`, `api/`, `Dockerfile`, and `render.yaml`.
+
+
+2 December branch cleanup: Render service `meeting-intelligence-api` was changed from `codex/meeting-intelligence` to `main` while auto deploy stayed off. `render.yaml` and deployment documentation now point to `main`. The two branches were identical at e95e7d2 before this change. The duplicate branch is being removed at owner request. Historical references above to the codex branch describe earlier work.
