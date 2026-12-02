@@ -105,3 +105,17 @@ Firebase production domain web-psi-ten-99.vercel.app and observed preview web-co
 Verified: lint/build passed before final formatting; local rendered Three.js canvas and visibly different rotation after scroll; 375px layout with scrollWidth 360 vs viewport 375; no watermark. Production dependency audit zero vulnerabilities. Full npm audit reports a development dependency advisory requiring follow-up. Tracked credential scan matched only placeholder secrets.example.toml; no real private key found in current tracked files. Full Git history credential audit not performed. Graphify queried existing graph and refreshed code graph (294 nodes, 455 edges); full semantic refresh failed without a provider, so docs/image extraction remains incomplete.
 
 Pending: final build, push main, verify Vercel redeploy and Render CORS, live Google sign-in/dashboard, forced WebGL failure and reduced-motion browser tests. Repo About website and resume should use https://web-psi-ten-99.vercel.app; README updated. Older handoff entries above are historical and may describe resolved blockers.
+
+
+Final verification, 2 December: 17cf825 restores the hero and adds scroll motion; 8aace4f adds auth guidance and docs. Both pushed to main without force. Vercel Git integration automatically built production deployment web-ieab3u4us-surajmoretechs-projects.vercel.app (Ready), aliased to https://web-psi-ten-99.vercel.app. Live browser confirmed data-webgl=ready and a visibly rotated model after scrolling. Render OPTIONS returned 200 and Access-Control-Allow-Origin for that production URL. Google login now reaches Google's account chooser without unauthorized-domain; completing account selection and reaching the dashboard is unverified. No user meeting data was changed.
+
+Ponytail review: retained procedural geometry instead of introducing a model pipeline, removed unused Spline runtime, and used native sticky positioning instead of an additional smooth-scroll library. Rendering occurs on scroll/pointer/resize rather than a perpetual render loop. Pending browser checks: reduced-motion toggle and forced WebGL loss/recovery. Full semantic Graphify refresh and development dependency advisory remain follow-up items. GitHub About Website and resume links were not edited (GitHub CLI unavailable; resume not supplied); README has the canonical production URL.
+
+Known deployment hostnames (bare names; use the canonical first entry for users):
+- web-psi-ten-99.vercel.app (authorized)
+- web-surajmoretechs-projects.vercel.app (alias; not authorized in this repair)
+- web-git-main-surajmoretechs-projects.vercel.app (alias; not authorized in this repair)
+- web-ieab3u4us-surajmoretechs-projects.vercel.app (current immutable production preview; not authorized)
+- web-38ail2q7s-surajmoretechs-projects.vercel.app (branch preview; not authorized)
+- web-cort8xaa6-surajmoretechs-projects.vercel.app (old preview; authorized)
+Older meeting-intelligence preview hostnames remain documented above. No custom domain was returned by deployment inspection. For additional hostnames use Firebase Console > Authentication > Settings > Authorized domains > Add domain; add corresponding HTTPS origins in Render. Current canonical production domain needs no further manual domain step.
