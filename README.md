@@ -1,3 +1,5 @@
+Live website: https://web-psi-ten-99.vercel.app
+
 # Meeting Intelligence
 
 > **New web workspace in progress.** The original Streamlit deployment remains available while the redesigned Next.js + FastAPI app is configured and tested. The new site is in [`web/`](web/), and its API is in [`api/`](api/). See [the migration roadmap](docs/MIGRATION_ROADMAP.md).

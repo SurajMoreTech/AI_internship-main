@@ -459,7 +459,10 @@ export default function Workspace() {
                       err instanceof FirebaseError &&
                         err.code === "auth/popup-blocked"
                         ? "Your browser blocked the Google sign-in window. Open this page in Chrome or Edge, or allow pop-ups for this site, then try again."
-                        : message(err),
+                        : err instanceof FirebaseError &&
+                            err.code === "auth/unauthorized-domain"
+                          ? "Google sign-in is not enabled for this website address yet. Please contact the site owner to authorize this domain, then try again."
+                          : message(err),
                     );
                   }
                 }}

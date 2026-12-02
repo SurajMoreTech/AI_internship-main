@@ -1,6 +1,6 @@
 # Project handoff
 
-Updated: 30 November 2026 (Asia/Calcutta)
+Updated: 2 December 2026 (Asia/Calcutta)
 
 ## Goal and decision
 
@@ -92,3 +92,16 @@ The owner signed in from the ChatGPT browser and reported that playing YouTube w
 - `handoff.md` is now intentionally tracked; `.gitignore` no longer excludes it.
 - The existing Firestore data path must remain readable by the new app. Test production-domain Google sign-in before redirecting users from Streamlit.
 - The original Llama 3.3 model in `backend.py` is deprecated for Groq's free/developer tiers. It remains part of the legacy app until cutover.
+
+
+## 2 December: scroll hero and production domain repair
+
+Phase 0: No commit deleted MeetingSculpture. GitHub main and local HEAD matched 1f29bb3. The old hero was CSS art; the Spline sculpture appeared several sections below it. Live web-psi-ten-99.vercel.app contained the canvas but never reached data-webgl=ready during inspection; the exact runtime failure was swallowed, so its underlying cause is not proven. The editable Spline scene still exists. Landing stack is Next.js/React; workspace uses FastAPI, not a Streamlit iframe.
+
+Owner authorized recreating the model after no GLB was found. Restored our original Three.js geometry from f8c203f, using existing palette, and removed Spline runtime dependency. GSAP ScrollTrigger scrubs a 360-degree model rotation and camera zoom inside a CSS sticky hero. No timer loop or watermark. Page now has hero, workflow/value, Build CTA, footer. Pixel ratio capped at 2; renderer lazy-loaded; static image and reduced-motion support retained. No external GLB download is needed for procedural geometry.
+
+Firebase production domain web-psi-ten-99.vercel.app and observed preview web-cort8xaa6-surajmoretechs-projects.vercel.app were missing from authorizedDomains. Added both, preserving existing domains; added matching HTTPS Render WEB_ORIGIN entries and triggered redeploy. For any future hostname: Firebase Console > Authentication > Settings > Authorized domains > Add domain (bare hostname), and add its HTTPS origin to Render WEB_ORIGIN. Frontend authDomain remains live-meet-1ad3d.firebaseapp.com. Friendly unauthorized-domain message added.
+
+Verified: lint/build passed before final formatting; local rendered Three.js canvas and visibly different rotation after scroll; 375px layout with scrollWidth 360 vs viewport 375; no watermark. Production dependency audit zero vulnerabilities. Full npm audit reports a development dependency advisory requiring follow-up. Tracked credential scan matched only placeholder secrets.example.toml; no real private key found in current tracked files. Full Git history credential audit not performed. Graphify queried existing graph and refreshed code graph (294 nodes, 455 edges); full semantic refresh failed without a provider, so docs/image extraction remains incomplete.
+
+Pending: final build, push main, verify Vercel redeploy and Render CORS, live Google sign-in/dashboard, forced WebGL failure and reduced-motion browser tests. Repo About website and resume should use https://web-psi-ten-99.vercel.app; README updated. Older handoff entries above are historical and may describe resolved blockers.

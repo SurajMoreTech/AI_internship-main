@@ -38,3 +38,8 @@ web/tsconfig.tsbuildinfo
 
 # Local graph analysis
 graphify-out/
+
+# Local environment variants and downloaded Firebase keys
+.env.*
+!.env.example
+live-meet-1ad3d-*.json
