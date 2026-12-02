@@ -1,8 +1,10 @@
-Live website: https://web-psi-ten-99.vercel.app
-
 # Meeting Intelligence
 
-> **New web workspace in progress.** The original Streamlit deployment remains available while the redesigned Next.js + FastAPI app is configured and tested. The new site is in [`web/`](web/), and its API is in [`api/`](api/). See [the migration roadmap](docs/MIGRATION_ROADMAP.md).
+Meeting Intelligence is an open source meeting assistant developed by **Suraj More during the Infosys Springboard internship**. Record or upload audio, review the transcript, create structured notes, and keep meeting history in your own account.
+
+**[Open the public project](https://web-psi-ten-99.vercel.app/)** · [Suraj More on GitHub](https://github.com/SurajMoreTech)
+
+The current website uses Next.js (`web/`) and FastAPI (`api/`). The original [Streamlit app](https://aiinternship-maingit-7ucbm7rtdxmgrpx6objk69.streamlit.app/) remains available. See [the migration roadmap](docs/MIGRATION_ROADMAP.md).
 
 For the current implementation state and next work, read [`handoff.md`](handoff.md). Production setup and cutover checks are in [the deployment guide](docs/DEPLOYMENT.md).
 
@@ -15,7 +17,7 @@ For the current implementation state and next work, read [`handoff.md`](handoff.
 
 The new workflow supports browser recording, audio upload, transcript review, structured notes with verified source lines, editing, Firestore history, and a real browser download of Markdown notes. Transcription defaults to Groq Whisper Large V3 Turbo. Notes default to Groq GPT-OSS 120B, with Gemini 3.5 Flash-Lite available as an optional alternative. Model IDs are configurable through environment variables.
 
-The landing page includes 2D artwork made with Adobe Express and a 3D scene exported from Spline. The scene loads as it approaches the viewport, and the illustration stays visible if the scene fails to load.
+The landing page includes a watermark-free Three.js sculpture that rotates and zooms with scrolling. It keeps a static illustration if WebGL is unavailable. Light mode is the default; visitors can switch to dark mode.
 
 In the workspace, **Record microphone** captures your mic. For a meeting in a browser tab, choose **Share tab audio**, select the meeting tab, and enable audio in the browser prompt. **Include my microphone** adds your voice when the browser grants microphone access. The app keeps only audio and lets you play it back before uploading. If the browser does not offer tab sharing, upload an audio recording or paste the meeting transcript.
 

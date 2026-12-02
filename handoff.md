@@ -2,6 +2,8 @@
 
 Updated: 2 December 2026 (Asia/Calcutta)
 
+2 December follow-up: Added a user controlled dark mode switch for the Next.js landing page and workspace. Light mode remains the default; the preference is stored in browser localStorage. Dark theme covers backgrounds, text, cards, inputs, navigation, notices, and the model backdrop without changing the 3D geometry or page layout. README now identifies Suraj More's Infosys Springboard internship project and links to the public site at https://web-psi-ten-99.vercel.app/. Local lint and production build passed. In-app browser screenshots confirmed readable dark landing and signed-in workspace; local API capability check failed because the local backend was not running. The public URL is the share link; the GitHub About Website field should contain that same URL.
+
 ## Goal and decision
 
 Turn the original Streamlit meeting assistant into a polished, professional web product. The owner approved **Next.js + FastAPI** as the main direction on 28 November 2026. Keep the Streamlit deployment available until the new product is fully verified and deployed. The owner also requested 2D and 3D visuals, Spline and Adobe Express work, current AI models, prominent links to Suraj More's GitHub profile and this repository, and an ongoing handoff record. Use graphify for codebase discovery, design-taste-frontend for the public site's art direction, and Ponytail for a focused quality review.
