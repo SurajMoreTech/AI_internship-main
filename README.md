@@ -32,6 +32,5 @@ The API requires its own Firebase service account, `FIREBASE_PROJECT_ID`, and pr
 
 - [Live app](https://web-psi-ten-99.vercel.app/)
 - [Source code](https://github.com/SurajMoreTech/AI_internship-main)
-- [Project handoff and known limitations](handoff.md)
 
 MIT licensed. Contributions and issue reports are welcome.
