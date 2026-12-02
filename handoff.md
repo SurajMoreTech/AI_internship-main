@@ -121,3 +121,8 @@ Known deployment hostnames (bare names; use the canonical first entry for users)
 - web-38ail2q7s-surajmoretechs-projects.vercel.app (branch preview; not authorized)
 - web-cort8xaa6-surajmoretechs-projects.vercel.app (old preview; authorized)
 Older meeting-intelligence preview hostnames remain documented above. No custom domain was returned by deployment inspection. For additional hostnames use Firebase Console > Authentication > Settings > Authorized domains > Add domain; add corresponding HTTPS origins in Render. Current canonical production domain needs no further manual domain step.
+
+
+## Repository cleanup, 2 December 2026
+
+On owner request, removed the legacy Streamlit source (`app.py`, `backend.py`, `db.py`, root `requirements.txt`, `secrets.example.toml`), its local migration bootstrap, obsolete Cloud Run ignore file, old migration roadmap, and GitHub Actions workflow. Replaced the README with current Next.js + FastAPI project documentation. GitHub About description and Website now describe the Infosys Springboard project and link to https://web-psi-ten-99.vercel.app/. The old Streamlit deployment can no longer rebuild from `main`; it may stop working when Streamlit Cloud redeploys. The current Vercel/Render application uses `web/`, `api/`, `Dockerfile`, and `render.yaml`.

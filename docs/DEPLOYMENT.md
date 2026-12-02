@@ -1,6 +1,6 @@
 # Deploying the new workspace
 
-Use **Vercel Hobby for `web/`** and **Render Free for FastAPI**. Keep the existing Firebase project and Firestore meeting paths. 
+Use **Vercel Hobby for `web/`** and **Render Free for FastAPI**. Keep the existing Firebase project and Firestore meeting paths.
 
 ## API: Render Free
 
@@ -49,6 +49,6 @@ The `NEXT_PUBLIC_` values are intentionally visible in browser code; **never** p
 2. Sign in on the production domain with an existing account and confirm its legacy meeting history is visible. Confirm another account cannot see those meetings.
 3. Record or upload a consented real meeting, review the transcript, generate notes, edit them, save, reopen, and download Markdown.
 4. Verify a configured Gemini key before advertising Gemini as available. If no key is set, the workspace correctly disables that option.
-5. Check API logs for errors and confirm provider usage limits. 
+5. Check API logs for errors and confirm provider usage limits.
 
 [Render Free limits](https://render.com/docs/free) · [Render secrets](https://render.com/docs/configure-environment-variables) · [Vercel Next.js deployment](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Firebase Google sign-in domains](https://firebase.google.com/docs/auth/web/google-signin).
